@@ -6,6 +6,13 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
+
+
 app:
   security:
     jwt:
