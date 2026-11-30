@@ -23,7 +23,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    @SecurityRequirement(name = "bearerAuth")
+    @SecurityRequirement(name = "bearerAuth")   //you dont need this you will add this in the openapi file later
     public RegisterResponse getUser(@AuthenticationPrincipal Jwt jwt) {
 
         Number userIdClaim = jwt.getClaim("userId");
