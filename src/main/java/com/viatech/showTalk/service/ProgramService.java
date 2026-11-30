@@ -43,7 +43,7 @@ public class ProgramService {
 
     @Transactional
     // JWT stores ROLE_MODERATOR in the scope claim. Spring Security default JWT converter adds the prefix SCOPE_, so the resulting authority is SCOPE_ROLE_MODERATOR
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")   //You dont need 2 PreAuthorizes delete this one since one is in the Controller
     public ProgramResponse createProgram(ProgramRequest request , Long moderatorId)  {
 
 
@@ -57,7 +57,8 @@ public class ProgramService {
             throw new ProgramAlreadyExistsException("A program with this title already exists");
         }
 
-        User moderator = userRepository.findById(moderatorId)
+        User moderator = userRepository.findById(moderatorId)    //this only check is there is a user not a moderator
+                                                                // so even if there was user with this id but not a moderator it could create a Program
                 .orElseThrow(() ->
                         new UserNotFoundException("Moderator not found"));
 
@@ -72,12 +73,12 @@ public class ProgramService {
         program.setCategory(request.category());
         program.setModerator(moderator);
 
-        program = programRepository.save(program);
+        program = programRepository.save(program);   //you can just do programRepository.save(program)
 
         ProgramResponse programToResponse = programMapper.programToResponse(program);
 
 
-        return programToResponse;
+        return programToResponse;    //No need to create A program response object to then return it you can just return programMapper to program ....
 
 
 
@@ -127,7 +128,7 @@ public class ProgramService {
         ProgramResponse response =
                 programMapper.programToResponse(program);
 
-        return response;
+        return response;   //same here dont need to create object and return
     }
 
 
@@ -203,7 +204,7 @@ public class ProgramService {
 
         program = programRepository.save(program);
         ProgramResponse response = programMapper.programToResponse(program);
-        return response;
+        return response;   //same here
     }
 
 

@@ -39,8 +39,8 @@ public class ProgramController {
             //access to the authenticated JWT and its claims
             @AuthenticationPrincipal Jwt jwt) {
 
-        Number userIdClaim = jwt.getClaim("userId");
-        Long moderatorId = userIdClaim.longValue();
+        Number userIdClaim = jwt.getClaim("userId");   //Dont do Number when you know user id is Long
+        Long moderatorId = userIdClaim.longValue();    //And then convert it here   there is another way to do this
 
         ProgramResponse response =
                 programService.createProgram(request, moderatorId);
