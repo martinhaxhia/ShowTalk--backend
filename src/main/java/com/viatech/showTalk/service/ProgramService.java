@@ -4,6 +4,7 @@ import com.viatech.showTalk.DTO.ProgramRequest;
 import com.viatech.showTalk.DTO.ProgramResponse;
 import com.viatech.showTalk.entites.Program;
 
+import com.viatech.showTalk.entites.Role;
 import com.viatech.showTalk.entites.Status;
 import com.viatech.showTalk.entites.User;
 import com.viatech.showTalk.exceptions.ProgramAlreadyExistsException;
@@ -43,7 +44,7 @@ public class ProgramService {
 
     @Transactional
     // JWT stores ROLE_MODERATOR in the scope claim. Spring Security default JWT converter adds the prefix SCOPE_, so the resulting authority is SCOPE_ROLE_MODERATOR
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")   //You dont need 2 PreAuthorizes delete this one since one is in the Controller
+
     public ProgramResponse createProgram(ProgramRequest request , Long moderatorId)  {
 
 
@@ -57,8 +58,8 @@ public class ProgramService {
             throw new ProgramAlreadyExistsException("A program with this title already exists");
         }
 
-        User moderator = userRepository.findById(moderatorId)    //this only check is there is a user not a moderator
-                                                                // so even if there was user with this id but not a moderator it could create a Program
+        User moderator = (User) userRepository
+                .findByIdAndRole(moderatorId, Role.MODERATOR)
                 .orElseThrow(() ->
                         new UserNotFoundException("Moderator not found"));
 
@@ -73,13 +74,12 @@ public class ProgramService {
         program.setCategory(request.category());
         program.setModerator(moderator);
 
-        program = programRepository.save(program);   //you can just do programRepository.save(program)
-
-        ProgramResponse programToResponse = programMapper.programToResponse(program);
+       programRepository.save(program);
 
 
-        return programToResponse;    //No need to create A program response object to then return it you can just return programMapper to program ....
 
+
+        return  programMapper.programToResponse(program);
 
 
 
@@ -125,10 +125,10 @@ public class ProgramService {
 
         Program program = result.get();
 
-        ProgramResponse response =
-                programMapper.programToResponse(program);
 
-        return response;   //same here dont need to create object and return
+
+
+        return  programMapper.programToResponse(program);
     }
 
 
@@ -203,8 +203,8 @@ public class ProgramService {
         program.setEndTime(request.endTime());
 
         program = programRepository.save(program);
-        ProgramResponse response = programMapper.programToResponse(program);
-        return response;   //same here
+
+        return programMapper.programToResponse(program);
     }
 
 
