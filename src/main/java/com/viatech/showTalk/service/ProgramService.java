@@ -13,6 +13,7 @@ import com.viatech.showTalk.exceptions.UserNotFoundException;
 import com.viatech.showTalk.repositories.ProgramRepository;
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.mapper.ProgramMapper;
+import io.jsonwebtoken.Jwt;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -43,7 +44,6 @@ public class ProgramService {
 
 
     @Transactional
-    // JWT stores ROLE_MODERATOR in the scope claim. Spring Security default JWT converter adds the prefix SCOPE_, so the resulting authority is SCOPE_ROLE_MODERATOR
 
     public ProgramResponse createProgram(ProgramRequest request , Long moderatorId)  {
 
@@ -72,6 +72,7 @@ public class ProgramService {
         program.setStartTime(request.startTime());
         program.setEndTime(request.endTime());
         program.setCategory(request.category());
+        program.setImageUrl(request.imageUrl());
         program.setModerator(moderator);
 
        programRepository.save(program);
@@ -178,17 +179,28 @@ public class ProgramService {
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")    //remove preAuthorize also here
-    public ProgramResponse updateProgram(Long id, ProgramRequest request) {
+
+    public ProgramResponse updateProgram(Long id, ProgramRequest request, Long moderatorId) {
         Optional<Program> result = programRepository.findById(id);
 
+        User moderator = userRepository.findById(moderatorId).get();
+
+
+
         if (result.isEmpty()) {
+            throw new ProgramNotFoundException("Program not found");
+        }
+
+
+
+        if(!moderator.getPrograms().contains(result)){
             throw new ProgramNotFoundException("Program not found");
         }
 
         if (!request.endTime().isAfter(request.startTime())) {
             throw new IllegalArgumentException("End time must be after start time");
         }
+
 
         // Exclude this program so keeping its current title is allowed.
         if (programRepository.existsByTitleAndIdNot(request.title(), id)) {
@@ -200,6 +212,7 @@ public class ProgramService {
         program.setCategory(request.category());
         program.setDescription(request.description());
         program.setStartTime(request.startTime());
+        program.setImageUrl(request.imageUrl());
         program.setEndTime(request.endTime());
 
         program = programRepository.save(program);
@@ -211,12 +224,21 @@ public class ProgramService {
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")   //remove preAuthorize
-    public void deleteProgram(Long id) {
-        Optional<Program> result = programRepository.findById(id);          //This means any moderator can delete programs??
+    public void deleteProgram(Long id, Long moderatorId) {
+        Optional<Program> result = programRepository.findById(id);
+
+
+        User moderator = userRepository.findById(moderatorId).get();
+
         if (result.isEmpty()) {
             throw new ProgramNotFoundException("Program not found");
         }
+
+        if(!moderator.getPrograms().contains(result)){
+            throw new ProgramNotFoundException("Program not found");
+        }
+
+
         programRepository.delete(result.get());
     }
 

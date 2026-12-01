@@ -10,6 +10,7 @@ public record ProgramRequest (
         @NotBlank String title,
         @NotNull Category category,
         String description,
+        String imageUrl,
         @NotNull Instant startTime,
         @NotNull Instant endTime
 ) {}

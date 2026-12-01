@@ -31,6 +31,8 @@ public class ProgramController {
 
 
     @PostMapping
+    // JWT stores ROLE_MODERATOR in the scope claim. Spring Security default JWT converter adds the prefix SCOPE_,
+    // so the resulting authority is SCOPE_ROLE_MODERATOR
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
     public ResponseEntity<ProgramResponse> createProgram(
 
@@ -68,9 +70,9 @@ public class ProgramController {
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
     public ResponseEntity<ProgramResponse> updateProgram(
             @PathVariable Long id,
-            @Valid @RequestBody ProgramRequest request) {   //Change this to get the user Id of who is updating from the JWT
+            @Valid @RequestBody ProgramRequest request , @AuthenticationPrincipal Jwt jwt) {
 
-        ProgramResponse response = programService.updateProgram(id, request);
+        ProgramResponse response = programService.updateProgram(id, request , jwt.getClaim("userId"));
         return ResponseEntity.ok(response);
     }
 
@@ -83,9 +85,9 @@ public class ProgramController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
-    public ResponseEntity<Void> deleteProgram(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProgram(@PathVariable Long id , Jwt jwt) {
 
-        programService.deleteProgram(id);
+        programService.deleteProgram(id , jwt.getClaim("userId"));
 
         return ResponseEntity.noContent().build();
     }

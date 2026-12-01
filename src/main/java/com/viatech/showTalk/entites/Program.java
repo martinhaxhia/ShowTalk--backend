@@ -31,6 +31,12 @@ public class Program {
     @Column(nullable = false)
     private Category category;
 
+    /*
+    TODO:ADD IMAGE URL TO PROGRAM TABLE IN DB
+     */
+
+    private String imageUrl;
+
 
     private String description;
     private Instant startTime;
