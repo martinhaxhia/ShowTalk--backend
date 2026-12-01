@@ -32,5 +32,46 @@ public class GlobalExceptionHandler {
                 .body(buildBody(status, exception.getMessage(), request.getRequestURI()));
     }
 
+    @ExceptionHandler(ProgramAlreadyExistsException.class)
+    public ResponseEntity<Map<String, Object>> handleProgramAlreadyExists(
+            ProgramAlreadyExistsException exception, HttpServletRequest request){
+        HttpStatus status = HttpStatus.CONFLICT;
+
+        return ResponseEntity.status(status)
+                .body(buildBody(status, exception.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(
+            IllegalArgumentException exception,
+            HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        return ResponseEntity.status(status)
+                .body(buildBody(
+                        status, exception.getMessage(), request.getRequestURI()));
+    }
+
+
+    @ExceptionHandler(ProgramNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleProgramNotFound(
+            ProgramNotFoundException exception, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status)
+                .body(buildBody(status, exception.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFoundException(
+            UserNotFoundException exception,
+            HttpServletRequest request) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        return ResponseEntity.status(status)
+                .body(buildBody(
+                        status, exception.getMessage(), request.getRequestURI()));
+    }
 
 }

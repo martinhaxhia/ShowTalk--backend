@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -82,8 +83,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/register"
-
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/programs", "/api/programs/*").permitAll()
                                 //are accessed only if authenticated
                         .anyRequest().authenticated()
                 )
@@ -161,6 +163,8 @@ public class SecurityConfig {
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("self"));
         return decoder;
     }
+
+
 
 
 }

@@ -2,7 +2,6 @@ package com.viatech.showTalk.controller;
 
 
 import com.viatech.showTalk.DTO.RegisterRequest;
-import com.viatech.showTalk.DTO.RegisterResponse;
 import com.viatech.showTalk.DTO.LoginRequest;
 import com.viatech.showTalk.DTO.LoginResponse;
 import com.viatech.showTalk.service.UserService;
