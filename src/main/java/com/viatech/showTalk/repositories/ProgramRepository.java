@@ -23,4 +23,6 @@ public interface ProgramRepository extends JpaRepository<Program, Long> {
     Page<Program> findByEndTimeLessThanEqual(Instant endTimeIsLessThan, Pageable pageable);
 
     boolean existsByTitleAndIdNot(@NotBlank String title, Long id);
+
+    boolean existsByIdAndModerator_Id(Long id, Long moderatorId);
 }

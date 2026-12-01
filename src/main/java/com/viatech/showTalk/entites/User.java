@@ -39,6 +39,8 @@ public class User implements UserDetails {
 
 
 
+    @OneToMany(mappedBy = "author")
+    List<Comment> comments;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -13,7 +13,7 @@ public record ProgramResponse(
         Instant startTime,
         Instant endTime,
         Status status,
-        String imageUrl,
+        //String imageUrl,
         Long moderatorId,
         String moderatorUsername
 ) {}
