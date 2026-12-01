@@ -183,17 +183,11 @@ public class ProgramService {
     public ProgramResponse updateProgram(Long id, ProgramRequest request, Long moderatorId) {
         Optional<Program> result = programRepository.findById(id);
 
-        User moderator = userRepository.findById(moderatorId).get();
-
-
-
         if (result.isEmpty()) {
             throw new ProgramNotFoundException("Program not found");
         }
 
-
-
-        if(!moderator.getPrograms().contains(result)){
+        if(programRepository.existsByIdAndModerator_Id(id, moderatorId)){
             throw new ProgramNotFoundException("Program not found");
         }
 
@@ -227,14 +221,11 @@ public class ProgramService {
     public void deleteProgram(Long id, Long moderatorId) {
         Optional<Program> result = programRepository.findById(id);
 
-
-        User moderator = userRepository.findById(moderatorId).get();
-
         if (result.isEmpty()) {
             throw new ProgramNotFoundException("Program not found");
         }
 
-        if(!moderator.getPrograms().contains(result)){
+        if(programRepository.existsByIdAndModerator_Id(id, moderatorId)){
             throw new ProgramNotFoundException("Program not found");
         }
 

@@ -15,4 +15,8 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     Page<Comment> findAllByProgram(Program program, Pageable pageable);
 
     Page<Comment> findAllByProgramOrderByCreatedAtDesc(Program program, Pageable pageable);
+
+    boolean existsByIdAndAuthor_Id(Long id, Long authorId);
+
+    boolean existsByIdAndProgram_Id(Long id, Long programId);
 }

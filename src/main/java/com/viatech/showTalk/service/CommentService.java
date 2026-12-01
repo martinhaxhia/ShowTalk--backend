@@ -2,10 +2,7 @@ package com.viatech.showTalk.service;
 
 import com.viatech.showTalk.DTO.CommentRequest;
 import com.viatech.showTalk.DTO.CommentResponse;
-import com.viatech.showTalk.entites.Comment;
-import com.viatech.showTalk.entites.Program;
-import com.viatech.showTalk.entites.Status;
-import com.viatech.showTalk.entites.User;
+import com.viatech.showTalk.entites.*;
 import com.viatech.showTalk.exceptions.ProgramIsNotLiveException;
 import com.viatech.showTalk.exceptions.ProgramNotFoundException;
 import com.viatech.showTalk.exceptions.UserNotFoundException;
@@ -84,6 +81,49 @@ public class CommentService {
                 pageable,
                 comments.getTotalElements()
                 );
+
+    }
+
+
+    @Transactional
+    public void deleteComment(Long commentId, Long programId , Long userId) {
+
+        //check if program exists
+       if(!programRepository.findById(programId).isPresent()) {
+           throw new ProgramNotFoundException("Program not found");
+       }
+
+       //check is user is logged in
+        if(!userRepository.findById(userId).isPresent()) {
+            throw new UserNotFoundException("You need to login first");
+        }
+
+        //check if the comment is in the program
+        if(!commentRepository.existsByIdAndProgram_Id(commentId, programId)) {
+            throw new ProgramNotFoundException("the comment you want to del is not part of this program");
+        }
+
+        User user = userRepository.findById(userId).get();
+        //check the users role
+        if(user.getRole() == Role.MODERATOR) {
+
+            // check if the moderator owns the program
+            if(!programRepository.existsByIdAndModerator_Id(programId, userId)) {
+                throw new ProgramNotFoundException("This is not your program");
+            }
+
+
+        }else {
+
+            //check if the comments author is our user
+            if (!commentRepository.existsByIdAndAuthor_Id(commentId, userId)) {
+                throw new ProgramNotFoundException("This is not your comment");
+            }
+        }
+
+            commentRepository.deleteById(commentId);
+
+
 
     }
 

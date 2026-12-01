@@ -44,5 +44,11 @@ public class CommentController {
     }
 
 
+    @DeleteMapping("/programs/{programId}/comments/{commentId}")
+    public ResponseEntity<Void> deleteComment(@PathVariable Long commentId , @AuthenticationPrincipal Jwt jwt, @PathVariable Long programId) {
+        commentService.deleteComment(commentId,programId, jwt.getClaim("userId"));
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
 
 }
