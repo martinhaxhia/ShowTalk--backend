@@ -178,7 +178,7 @@ public class ProgramService {
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")    //remove preAuthorize also here
     public ProgramResponse updateProgram(Long id, ProgramRequest request) {
         Optional<Program> result = programRepository.findById(id);
 
@@ -211,9 +211,9 @@ public class ProgramService {
 
 
     @Transactional
-    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")   //remove preAuthorize
     public void deleteProgram(Long id) {
-        Optional<Program> result = programRepository.findById(id);
+        Optional<Program> result = programRepository.findById(id);          //This means any moderator can delete programs??
         if (result.isEmpty()) {
             throw new ProgramNotFoundException("Program not found");
         }

@@ -68,7 +68,7 @@ public class ProgramController {
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
     public ResponseEntity<ProgramResponse> updateProgram(
             @PathVariable Long id,
-            @Valid @RequestBody ProgramRequest request) {
+            @Valid @RequestBody ProgramRequest request) {   //Change this to get the user Id of who is updating from the JWT
 
         ProgramResponse response = programService.updateProgram(id, request);
         return ResponseEntity.ok(response);

@@ -31,12 +31,11 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @Column(insertable = false)
+    @Column(insertable = false)   //you can do updatable false
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "moderator")
-    private List<Program> programs = new ArrayList<>();
-
+    private List<Program> programs = new ArrayList<>();   //No need declare new array list delete it
 
 
 
