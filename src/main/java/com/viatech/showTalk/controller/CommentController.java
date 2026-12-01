@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")  //So re-organize the design of the apis
+@RequestMapping("/api/programs")  //So re-organize the design of the apis
 public class CommentController {
 
     private final CommentService commentService;
@@ -25,7 +25,7 @@ public class CommentController {
     }
 
 
-    @PostMapping("/programs/{programId}/comments")   //you can add /programs at the top SO in request mapping since it will be used by all the controolers
+    @PostMapping("/{programId}/comments")
     public ResponseEntity<CommentResponse> postComment(@PathVariable Long programId , @Valid  @RequestBody CommentRequest request, @AuthenticationPrincipal Jwt jwt) {
 
         Long userId= jwt.getClaim("userId");
@@ -36,7 +36,7 @@ public class CommentController {
     }
 
 
-    @GetMapping("/programs/{programId}/comments")
+    @GetMapping("/{programId}/comments")
     public ResponseEntity<Page<CommentResponse>> getComments(@PathVariable Long programId, Pageable pageable) {
 
         Page<CommentResponse> comments = commentService.getComments(programId, pageable);
@@ -44,7 +44,7 @@ public class CommentController {
     }
 
 
-    @DeleteMapping("/programs/{programId}/comments/{commentId}")
+    @DeleteMapping("/{programId}/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable Long commentId , @AuthenticationPrincipal Jwt jwt, @PathVariable Long programId) {
         commentService.deleteComment(commentId,programId, jwt.getClaim("userId"));
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

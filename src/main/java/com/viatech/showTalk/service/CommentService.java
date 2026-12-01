@@ -87,43 +87,29 @@ public class CommentService {
 
     @Transactional
     public void deleteComment(Long commentId, Long programId , Long userId) {
-        //Not that its very complex but you can simplify it many if statments pls simplify it
 
-        //check if program exists
-       if(!programRepository.findById(programId).isPresent()) {
+       if(!programRepository.existsById(programId)) {
            throw new ProgramNotFoundException("Program not found");
        }
 
-       //check is user is logged in
-        if(!userRepository.findById(userId).isPresent()) {
-            throw new UserNotFoundException("You need to login first");
-        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("You need to login first"));
 
-        //check if the comment is in the program
+
         if(!commentRepository.existsByIdAndProgram_Id(commentId, programId)) {
             throw new ProgramNotFoundException("the comment you want to del is not part of this program");
         }
 
-        User user = userRepository.findById(userId).get();
-        //check the users role
-        if(user.getRole() == Role.MODERATOR) {
+        boolean isModerator = user.getRole().equals(Role.MODERATOR);
+        boolean canDeleteComment = isModerator
+                ? programRepository.existsByIdAndModerator_Id(commentId, userId)
+                : commentRepository.existsByIdAndProgram_Id(commentId, programId);
 
-            // check if the moderator owns the program
-            if(!programRepository.existsByIdAndModerator_Id(programId, userId)) {
-                throw new ProgramNotFoundException("This is not your program");
-            }
+           if(!canDeleteComment) {
+              throw new ProgramNotFoundException("the comment you want to del is not part of this program");
+           }
 
-
-        }else {
-
-            //check if the comments author is our user
-            if (!commentRepository.existsByIdAndAuthor_Id(commentId, userId)) {
-                throw new ProgramNotFoundException("This is not your comment");
-            }
-        }
-
-            commentRepository.deleteById(commentId);
-
+           commentRepository.deleteById(commentId);
 
 
     }
