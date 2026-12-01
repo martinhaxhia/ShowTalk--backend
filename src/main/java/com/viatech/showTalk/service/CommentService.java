@@ -87,6 +87,7 @@ public class CommentService {
 
     @Transactional
     public void deleteComment(Long commentId, Long programId , Long userId) {
+        //Not that its very complex but you can simplify it many if statments pls simplify it
 
         //check if program exists
        if(!programRepository.findById(programId).isPresent()) {
