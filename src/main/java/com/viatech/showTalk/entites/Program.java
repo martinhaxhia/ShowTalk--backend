@@ -1,14 +1,14 @@
 package com.viatech.showTalk.entites;
 
 
+import com.viatech.showTalk.DTO.CommentRequest;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
-
-
+import java.util.List;
 
 
 @Entity
@@ -35,7 +35,7 @@ public class Program {
     TODO:ADD IMAGE URL TO PROGRAM TABLE IN DB
      */
 
-    private String imageUrl;
+  //  private String imageUrl;
 
 
     private String description;
@@ -45,6 +45,11 @@ public class Program {
     @ManyToOne
     @JoinColumn(name = "created_by")
     private User moderator;
+
+    @OneToMany(mappedBy = "program")
+    List<Comment> comments;
+
+
 
 
 //this is not saved in the db but calculated here

@@ -74,4 +74,13 @@ public class GlobalExceptionHandler {
                         status, exception.getMessage(), request.getRequestURI()));
     }
 
+
+    @ExceptionHandler(ProgramIsNotLiveException.class)
+    public ResponseEntity<Map<String, Object>> handleProgramIsNotLiveException(
+            ProgramIsNotLiveException exception, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        return ResponseEntity.status(status)
+                .body(buildBody(status, exception.getMessage(), request.getRequestURI()));
+    }
+
 }

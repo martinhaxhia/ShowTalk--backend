@@ -72,7 +72,7 @@ public class ProgramService {
         program.setStartTime(request.startTime());
         program.setEndTime(request.endTime());
         program.setCategory(request.category());
-        program.setImageUrl(request.imageUrl());
+        //program.setImageUrl(request.imageUrl());
         program.setModerator(moderator);
 
        programRepository.save(program);
@@ -212,7 +212,7 @@ public class ProgramService {
         program.setCategory(request.category());
         program.setDescription(request.description());
         program.setStartTime(request.startTime());
-        program.setImageUrl(request.imageUrl());
+        // program.setImageUrl(request.imageUrl());
         program.setEndTime(request.endTime());
 
         program = programRepository.save(program);
