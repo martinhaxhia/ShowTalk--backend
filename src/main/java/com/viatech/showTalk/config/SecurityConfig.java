@@ -83,9 +83,15 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/register"
+
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/programs", "/api/programs/*").permitAll()
+                                "/api/programs",
+                                "/api/programs/*",
+                                "/api/programs/{id}/comments").permitAll()
+
+
+
                                 //are accessed only if authenticated
                         .anyRequest().authenticated()
                 )

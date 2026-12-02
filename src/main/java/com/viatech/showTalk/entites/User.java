@@ -40,7 +40,11 @@ public class User implements UserDetails {
 
 
     @OneToMany(mappedBy = "author")
-    List<Comment> comments;
+    private List<Comment> comments;
+
+    @OneToMany(mappedBy = "user")
+    private List<Like> likes;
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

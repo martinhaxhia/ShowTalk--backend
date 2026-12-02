@@ -2,14 +2,15 @@ package com.viatech.showTalk.service;
 
 import com.viatech.showTalk.DTO.CommentRequest;
 import com.viatech.showTalk.DTO.CommentResponse;
+import com.viatech.showTalk.DTO.LikeResponse;
 import com.viatech.showTalk.entites.*;
-import com.viatech.showTalk.exceptions.ProgramIsNotLiveException;
-import com.viatech.showTalk.exceptions.ProgramNotFoundException;
-import com.viatech.showTalk.exceptions.UserNotFoundException;
+import com.viatech.showTalk.exceptions.*;
 import com.viatech.showTalk.repositories.CommentRepository;
+import com.viatech.showTalk.repositories.LikeRepository;
 import com.viatech.showTalk.repositories.ProgramRepository;
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.mapper.CommentMapper;
+import com.viatech.showTalk.utils.mapper.LikeMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,13 +29,19 @@ public class CommentService {
     private final ProgramRepository programRepository;
     private final UserRepository userRepository;
     private final CommentMapper commentMapper;
+    private final LikeRepository likeRepository;
+    private final LikeMapper likeMapper;
 
-    public CommentService(CommentRepository commentRepository, ProgramRepository programRepository, UserRepository userRepository, CommentMapper commentMapper) {
+
+    public CommentService(CommentRepository commentRepository, ProgramRepository programRepository, UserRepository userRepository, CommentMapper commentMapper, LikeRepository likeRepository, LikeMapper likeMapper) {
         this.commentRepository = commentRepository;
         this.programRepository = programRepository;
         this.userRepository = userRepository;
         this.commentMapper = commentMapper;
+        this.likeRepository = likeRepository;
+        this.likeMapper = likeMapper;
     }
+
 
     @Transactional
     public CommentResponse postComment(CommentRequest request, Long userId, Long programId) {
@@ -113,6 +120,102 @@ public class CommentService {
 
 
     }
+
+
+
+    //like service
+
+
+    @Transactional
+    public LikeResponse likeComment(Long commentId, Long userId) {
+
+        //check that comment exists
+        if(!commentRepository.existsById(commentId)) {
+            throw new CommentNotFoundException("The comment does not exist");
+        }
+        //check that user is logged in
+        if(!userRepository.existsById(userId)) {
+            throw new UserNotFoundException("You are not logged in");
+        }
+
+        if(likeRepository.existsByCommentIdAndUser_Id(commentId, userId)) {
+            throw new LikeAlreadyExistsException("You have already liked this comment");
+
+        }
+
+        Comment comment = commentRepository.findById(commentId).get();
+        User user = userRepository.findById(userId).get();
+
+        Like like = new Like();
+        like.setComment(comment);
+        like.setUser(user);
+        like.setCreatedAt(Instant.now());
+
+        likeRepository.save(like);
+
+        return likeMapper.likeToResponse(like);
+
+
+
+    }
+
+
+    @Transactional
+    public void unlikeComment(Long commentId, Long userId , Long likeId) {
+
+        //check that comment exists
+        if(!commentRepository.existsById(commentId)) {
+            throw new CommentNotFoundException("The comment does not exist");
+        }
+        //check that user is logged in
+        if(!userRepository.existsById(userId)) {
+            throw new UserNotFoundException("You are not logged in");
+        }
+
+        if(likeRepository.existsByIdAndUser_Id(likeId, userId)) {
+            likeRepository.deleteById(likeId);
+        }
+    }
+
+
+    @Transactional
+    public int countLikesPerComment(Long commentId) {
+
+        Comment comment = commentRepository.findById(commentId).orElse(null);
+
+        if(comment == null) {
+            throw new CommentNotFoundException("The comment does not exist");
+        }
+
+        return likeRepository.countByComment(comment);
+
+
+
+    }
+
+    //list form to see who has liked a comment
+    @Transactional
+    public List<LikeResponse> getLikesPerComment(Long commentId,Long userId) {
+
+        if(!commentRepository.existsById(commentId)) {
+            throw new CommentNotFoundException("The comment does not exist");
+        }
+
+        if(!userRepository.existsById(userId)) {
+            throw new UserNotFoundException("You are not logged in");
+        }
+
+        List<Like> likes = likeRepository.findAllByComment_Id(commentId);
+
+        List<LikeResponse> responses = new ArrayList<>();
+        for(Like like : likes) {
+            responses.add(likeMapper.likeToResponse(like));
+        }
+
+        return responses;
+
+    }
+
 
 
 
