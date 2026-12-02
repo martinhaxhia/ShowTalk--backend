@@ -9,8 +9,8 @@ import java.util.List;
 
 public interface LikeRepository extends JpaRepository<Like, Long> {
 
-    int countByUser(User user);
-    int countByComment(Comment comment);
+
+    long countByComment(Comment comment);
 
 
     boolean existsByIdAndUser_Id(Long id, Long userId);

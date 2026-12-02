@@ -37,21 +37,6 @@ public class LikeController {
     }
 
 
-    @GetMapping("/{commentId}/likes")
-    public ResponseEntity<List<LikeResponse>> getLikes(@AuthenticationPrincipal Jwt jwt, @PathVariable Long commentId) {
-
-        List<LikeResponse> responses = likeService.getLikesPerComment(commentId,jwt.getClaim("userId"));
-        return  ResponseEntity.ok(responses);
-    }
-
-    @GetMapping("/{commentId}/likes")
-    public ResponseEntity<Integer> countLikesPerComment( @PathVariable Long commentId) {
-
-        Integer count = likeService.countLikesPerComment(commentId);
-        return  ResponseEntity.ok(count);
-
-
-    }
 
 
 
