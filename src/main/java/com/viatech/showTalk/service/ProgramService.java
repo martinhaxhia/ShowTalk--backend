@@ -187,7 +187,7 @@ public class ProgramService {
             throw new ProgramNotFoundException("Program not found");
         }
 
-        if(programRepository.existsByIdAndModerator_Id(id, moderatorId)){
+        if(!programRepository.existsByIdAndModerator_Id(id, moderatorId)){
             throw new ProgramNotFoundException("Program not found");
         }
 
@@ -225,7 +225,7 @@ public class ProgramService {
             throw new ProgramNotFoundException("Program not found");
         }
 
-        if(programRepository.existsByIdAndModerator_Id(id, moderatorId)){
+        if(!programRepository.existsByIdAndModerator_Id(id, moderatorId)){
             throw new ProgramNotFoundException("Program not found");
         }
 

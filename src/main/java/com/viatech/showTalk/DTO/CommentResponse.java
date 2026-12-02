@@ -8,6 +8,8 @@ public record CommentResponse(
          String imageUrl,
          Instant createdAt,
          Long author,
-         Long programId
+         Long programId,
+         String authorUsername,
+         int likeCount
 ) {
 }

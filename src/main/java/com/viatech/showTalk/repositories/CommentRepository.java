@@ -19,4 +19,6 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     boolean existsByIdAndAuthor_Id(Long id, Long authorId);
 
     boolean existsByIdAndProgram_Id(Long id, Long programId);
+
+    boolean existsByIdAndProgram_IdAndAuthor_Id(Long id, Long programId, Long authorId);
 }

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/comments")
 public class LikeController {
 
     private final CommentService likeService;
@@ -21,7 +21,7 @@ public class LikeController {
     }
 
 
-    @PostMapping("/comments/{commentId}/likes")
+    @PostMapping("/{commentId}/likes")
     public ResponseEntity<LikeResponse> likeComment(@AuthenticationPrincipal Jwt jwt, @PathVariable  Long commentId) {
 
         LikeResponse response = likeService.likeComment(commentId, jwt.getClaim("userId"));
@@ -31,20 +31,20 @@ public class LikeController {
 
     }
 
-    @DeleteMapping("/comments/{commentId}/likes/{id}")
+    @DeleteMapping("/{commentId}/likes/{id}")
     public void unlikeComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long commentId) {
         likeService.unlikeComment(commentId,jwt.getClaim("userId"),id);
     }
 
 
-    @GetMapping("/comments/{commentId}/likes")
+    @GetMapping("/{commentId}/likes")
     public ResponseEntity<List<LikeResponse>> getLikes(@AuthenticationPrincipal Jwt jwt, @PathVariable Long commentId) {
 
         List<LikeResponse> responses = likeService.getLikesPerComment(commentId,jwt.getClaim("userId"));
         return  ResponseEntity.ok(responses);
     }
 
-    @GetMapping
+    @GetMapping("/{commentId}/likes")
     public ResponseEntity<Integer> countLikesPerComment( @PathVariable Long commentId) {
 
         Integer count = likeService.countLikesPerComment(commentId);

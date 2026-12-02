@@ -110,10 +110,10 @@ public class CommentService {
         boolean isModerator = user.getRole().equals(Role.MODERATOR);
         boolean canDeleteComment = isModerator
                 ? programRepository.existsByIdAndModerator_Id(commentId, userId)
-                : commentRepository.existsByIdAndProgram_Id(commentId, programId);
+                : commentRepository.existsByIdAndProgram_IdAndAuthor_Id(commentId, programId, userId);
 
            if(!canDeleteComment) {
-              throw new ProgramNotFoundException("the comment you want to del is not part of this program");
+              throw new ProgramNotFoundException("the comment you want to delete is not part of this program");
            }
 
            commentRepository.deleteById(commentId);
@@ -139,7 +139,7 @@ public class CommentService {
         }
 
         if(likeRepository.existsByCommentIdAndUser_Id(commentId, userId)) {
-            throw new LikeAlreadyExistsException("You have already liked this comment");
+          return null;
 
         }
 
@@ -172,7 +172,7 @@ public class CommentService {
             throw new UserNotFoundException("You are not logged in");
         }
 
-        if(likeRepository.existsByIdAndUser_Id(likeId, userId)) {
+        if(likeRepository.existsByIdAndUser_IdAndComment_Id(likeId, userId,commentId) ){
             likeRepository.deleteById(likeId);
         }
     }

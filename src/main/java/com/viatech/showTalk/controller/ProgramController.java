@@ -85,7 +85,7 @@ public class ProgramController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
-    public ResponseEntity<Void> deleteProgram(@PathVariable Long id , Jwt jwt) {
+    public ResponseEntity<Void> deleteProgram(@PathVariable Long id , @AuthenticationPrincipal Jwt jwt) {
 
         programService.deleteProgram(id , jwt.getClaim("userId"));
 
