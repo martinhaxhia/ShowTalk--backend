@@ -24,7 +24,6 @@ pipeline {
                         usernameVariable: 'DB_USER',
                         passwordVariable: 'DB_PASS')]) {
                     sh '''
-                      mkdir -p "$APP_DIR"
 
                       # 1. Stop the previous instance
                       if [ -f "$APP_DIR/app.pid" ]; then
