@@ -28,12 +28,6 @@ public class LikeController {
         return  ResponseEntity.status(HttpStatus.CREATED).body(response);
 
 
-
-    }
-
-    @DeleteMapping("/{commentId}/likes/{id}")
-    public void unlikeComment(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @PathVariable Long commentId) {
-        likeService.unlikeComment(commentId,jwt.getClaim("userId"),id);
     }
 
 
