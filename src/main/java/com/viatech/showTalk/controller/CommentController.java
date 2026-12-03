@@ -5,6 +5,8 @@ import com.viatech.showTalk.DTO.CommentResponse;
 import com.viatech.showTalk.service.CommentService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -14,7 +16,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/programs")  //So re-organize the design of the apis
+@RequestMapping("/api/programs")
 public class CommentController {
 
     private final CommentService commentService;
@@ -37,7 +39,7 @@ public class CommentController {
 
 
     @GetMapping("/{programId}/comments")
-    public ResponseEntity<Page<CommentResponse>> getComments(@PathVariable Long programId, Pageable pageable) {
+    public ResponseEntity<Page<CommentResponse>> getComments(@PathVariable Long programId, @ParameterObject Pageable pageable) {
 
         Page<CommentResponse> comments = commentService.getComments(programId, pageable);
         return ResponseEntity.status(HttpStatus.OK).body(comments);
