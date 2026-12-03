@@ -159,6 +159,8 @@ public class CommentService {
 
     }
 
+    //Delete one method and you can do one controller and one service for like or dislike
+
 
     @Transactional
     public void unlikeComment(Long commentId, Long userId , Long likeId) {
@@ -187,7 +189,7 @@ public class CommentService {
             throw new CommentNotFoundException("The comment does not exist");
         }
 
-        return likeRepository.countByComment(comment);
+        return likeRepository.countByComment(comment);   //this one returns long not int
 
 
 
