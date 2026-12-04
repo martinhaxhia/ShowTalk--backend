@@ -13,7 +13,18 @@ spring:
         max-page-size: 100
 
 
+logging:
+  file:
+    name: logs/app.log
+
+
+
+
 app:
+  cors:
+    allowed-origin-patterns:
+      - "http://localhost:*"
+      - "http://127.0.0.1:*"
   security:
     jwt:
       key-dir: ./.local-keys

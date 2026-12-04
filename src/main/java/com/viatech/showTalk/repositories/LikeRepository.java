@@ -20,4 +20,6 @@ public interface LikeRepository extends JpaRepository<Like, Long> {
     List<Like> findAllByComment_Id(Long commentId);
 
     boolean existsByIdAndUser_IdAndComment_Id(Long id, Long userId, Long commentId);
+
+    Like findAllByComment_IdAndUser_Id(Long commentId, Long userId);
 }

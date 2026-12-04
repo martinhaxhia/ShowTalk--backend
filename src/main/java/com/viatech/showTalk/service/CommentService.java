@@ -118,45 +118,31 @@ public class CommentService {
 
     @Transactional
     public LikeResponse likeComment(Long commentId, Long userId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() ->
+                        new CommentNotFoundException("comment not found"));
 
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("you need to login first"));
 
-        //check that comment exists
-        if(!commentRepository.existsById(commentId)) {
-            throw new CommentNotFoundException("The comment does not exist");
+        Like existingLike =
+                likeRepository.findAllByComment_IdAndUser_Id(commentId, userId);
+
+        if (existingLike != null) {
+            likeRepository.delete(existingLike);
+            log.info("User {} unliked comment {}", userId, commentId);
+            return null; // Unlike: stop here.
         }
-        //check that user is logged in
-        if(!userRepository.existsById(userId)) {
-            throw new UserNotFoundException("You are not logged in");
-        }
-
 
         Like like = new Like();
+        like.setComment(comment);
+        like.setUser(user);
+        like.setCreatedAt(Instant.now());
 
-        if(likeRepository.existsByCommentIdAndUser_Id(commentId, userId)) {
-            log.warn("Unliked comment {}", commentId);
-             like = likeRepository.findAllByComment_IdAndUser_Id(commentId, userId);
-            likeRepository.delete(like);
-
-        }else {
-
-            Comment comment = commentRepository.findById(commentId).get();
-            User user = userRepository.findById(userId).get();
-
-
-            like.setComment(comment);
-            like.setUser(user);
-            like.setCreatedAt(Instant.now());
-
-            likeRepository.save(like);
-
-
-            log.info("Like {} added to comment {}", like.getId(), comment.getId());
-        }
-
-        return  likeMapper.likeToResponse(like);
-
-
-
+        Like savedLike = likeRepository.save(like);
+        log.info("User {} liked comment {}", userId, commentId);
+        return likeMapper.likeToResponse(savedLike);
     }
 
 

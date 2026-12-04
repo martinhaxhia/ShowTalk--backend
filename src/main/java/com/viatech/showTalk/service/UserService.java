@@ -10,9 +10,10 @@ import com.viatech.showTalk.exceptions.DuplicateUserException;
 import com.viatech.showTalk.exceptions.UserNotFoundException;
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.mapper.UserMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import com.viatech.showTalk.utils.JwtUtil;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ import com.viatech.showTalk.entites.Role;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
+@Slf4j
 public class UserService {
 
     private final UserRepository appUserRepository;
@@ -53,6 +55,7 @@ public class UserService {
             throw new DuplicateUserException("Username already registered");
         }
 
+        log.info("Registering user {}", request.username());
         User appUser = new User();
         appUser.setUsername( request.username() );
         appUser.setEmail( request.email() );
@@ -63,12 +66,15 @@ public class UserService {
         String accessToken = jwtUtil.generateToken(savedUser);
        RegisterResponse userResponse = appUserMapper.userToResponse(savedUser);
 
+
+       log.info("Registered user {} successfully", userResponse.username());
         return new LoginResponse(accessToken, userResponse);
 
 
     }
 
 
+    @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
 
         Authentication authentication = authenticationManager.authenticate(
@@ -82,10 +88,11 @@ public class UserService {
         String accessToken = jwtUtil.generateToken(user);
 
         RegisterResponse userResponse = appUserMapper.userToResponse(user);
-
+        log.info("Logged in user {} successfully", userResponse.username());
         return new LoginResponse(accessToken, userResponse);
     }
 
+    @Transactional(readOnly = true)
     public RegisterResponse getCurrentUser(Long userId){
 
         return appUserMapper.userToResponse(

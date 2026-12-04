@@ -2,6 +2,13 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+
+
+logging:
+  file:
+    name: logs/app-test.log
+  level:
+    root: info
 app:
   security:
     jwt:

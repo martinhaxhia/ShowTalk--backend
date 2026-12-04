@@ -9,8 +9,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CommentMapper {
 
-    @Mapping(target = "programId", source = "program.id")
-    @Mapping(target = "author", source = "author.id")
-    CommentResponse commentToCommentResponse(Comment comment);
+    @Mapping(target = "programId", source = "comment.program.id")
+    @Mapping(target = "author", source = "comment.author.id")
+    @Mapping(target = "authorUsername", source = "comment.author.username")
+    @Mapping(target = "likeCount", source = "likeCount")
+    CommentResponse commentToCommentResponse(Comment comment, long likeCount);
 
 }

@@ -1,5 +1,10 @@
 package com.viatech.showTalk.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import com.viatech.showTalk.DTO.CommentRequest;
 import com.viatech.showTalk.DTO.CommentResponse;
 import com.viatech.showTalk.service.CommentService;
@@ -27,6 +32,9 @@ public class CommentController {
     }
 
 
+    @Operation(summary = "Post a comment to a live program")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "201", description = "Comment created")
     @PostMapping("/{programId}/comments")
     public ResponseEntity<CommentResponse> postComment(@PathVariable Long programId , @Valid  @RequestBody CommentRequest request, @AuthenticationPrincipal Jwt jwt) {
 
@@ -38,6 +46,8 @@ public class CommentController {
     }
 
 
+    @Operation(summary = "List comments with author names and like counts")
+    @ApiResponse(responseCode = "200", description = "Page of comments")
     @GetMapping("/{programId}/comments")
     public ResponseEntity<Page<CommentResponse>> getComments(@PathVariable Long programId, @ParameterObject Pageable pageable) {
 
@@ -46,6 +56,9 @@ public class CommentController {
     }
 
 
+    @Operation(summary = "Delete a comment as its author or program moderator")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "204", description = "Comment deleted; no response body", content = @Content)
     @DeleteMapping("/{programId}/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(@PathVariable Long commentId , @AuthenticationPrincipal Jwt jwt, @PathVariable Long programId) {
         commentService.deleteComment(commentId,programId, jwt.getClaim("userId"));

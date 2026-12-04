@@ -10,6 +10,7 @@ import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.Jwks;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,8 +28,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.*;
-import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
-import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -40,12 +39,15 @@ import java.util.Arrays;
 import java.util.List;
 
 @Configuration
+@EnableConfigurationProperties(CorsProperties.class)
 @EnableMethodSecurity //allows us to use @PreAuthorize
 @RequiredArgsConstructor
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final UserRepository appUserRepository;
+    private final CorsProperties corsProperties;
+    private final SecurityErrorHandler securityErrorHandler;
 
     @Value("${app.security.jwt.key-dir}")
     private String keyDir;
@@ -82,7 +84,9 @@ public class SecurityConfig {
                 //are accessed  without authentication
                         .requestMatchers(
                                 "/api/auth/login",
-                                "/api/auth/register"
+                                "/api/auth/register",
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**"
 
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
@@ -104,10 +108,17 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // instead of the JWTFilter , doFilterInternal which was called once per req
                 //it extracts bearer token ,read the header authorization and removed barer to get only the token
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint((request, response, exception) ->
+                                securityErrorHandler.unauthorized(request, response))
+                        .accessDeniedHandler((request, response, exception) ->
+                                securityErrorHandler.forbidden(request, response)))
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
-                        .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
+                        .authenticationEntryPoint((request, response, exception) ->
+                                securityErrorHandler.unauthorized(request, response))
+                        .accessDeniedHandler((request, response, exception) ->
+                                securityErrorHandler.forbidden(request, response))
                 )
                 .build();
     }
@@ -116,10 +127,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(List.of(
-                "http://localhost:*",
-                "http://127.0.0.1:*"
-        ));
+        config.setAllowedOriginPatterns(corsProperties.allowedOriginPatterns());
         config.setAllowCredentials(true);
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "PUT", "DELETE"));
         config.setAllowedHeaders(List.of("*"));

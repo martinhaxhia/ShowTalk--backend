@@ -10,6 +10,7 @@ import com.viatech.showTalk.DTO.RegisterResponse;
 import com.viatech.showTalk.entites.Role;
 import com.viatech.showTalk.entites.User;
 import com.viatech.showTalk.exceptions.DuplicateUserException;
+import com.viatech.showTalk.exceptions.UserNotFoundException;
 
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.JwtUtil;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -112,6 +114,17 @@ public class UserServiceTest {
 
         assertEquals("mockToken", response.accessToken());
         assertEquals(expectedUser, response.user());
+
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(captor.capture());
+
+        User savedUser = captor.getValue();
+        assertEquals(registerRequest.username(), savedUser.getUsername());
+        assertEquals(registerRequest.email(), savedUser.getEmail());
+        assertEquals("encodedPass", savedUser.getPassword());
+        assertNotEquals(registerRequest.password(), savedUser.getPassword());
+        assertEquals(Role.USER, savedUser.getRole());
+        verify(passwordEncoder).encode(registerRequest.password());
     }
 
 
@@ -120,12 +133,16 @@ public class UserServiceTest {
     public void testRegisterDuplicateEmail() {
         when(userRepository.findByEmail("test@test.com")).thenReturn(Optional.of(user));
         assertThrows(DuplicateUserException.class, () -> userService.registerUser(registerRequest));
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(passwordEncoder, jwtUtil, mapper);
     }
 
     @Test
     public void testRegisterDuplicateUsername() {
         when(userRepository.findByUsername("test")).thenReturn(Optional.of(user));
         assertThrows(DuplicateUserException.class, () -> userService.registerUser(registerRequest));
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(passwordEncoder, jwtUtil, mapper);
     }
 
 
@@ -153,7 +170,7 @@ public class UserServiceTest {
 
     //this here tests for both invalid email and password, but i shall test those in different parts.
     @Test
-    public void testLoginWithInvaliCredentials() {
+    public void testLoginWithInvalidCredentials() {
 
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenThrow(new BadCredentialsException("Bad credentials"));
@@ -161,6 +178,33 @@ public class UserServiceTest {
         assertThrows(BadCredentialsException.class, () -> userService.login(loginRequest));
         verifyNoInteractions(jwtUtil);
 
+    }
+
+    @Test
+    public void testGetCurrentUserSuccess() {
+        RegisterResponse expectedUser = new RegisterResponse(
+                1L, "test", "test@test.com", "USER"
+        );
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(mapper.userToResponse(user)).thenReturn(expectedUser);
+
+        RegisterResponse response = userService.getCurrentUser(1L);
+
+        assertEquals(expectedUser, response);
+        verify(mapper).userToResponse(user);
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    public void testGetCurrentUserNotFound() {
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class,
+                () -> userService.getCurrentUser(99L));
+
+        verifyNoInteractions(mapper);
+        verify(userRepository, never()).save(any(User.class));
     }
 
 

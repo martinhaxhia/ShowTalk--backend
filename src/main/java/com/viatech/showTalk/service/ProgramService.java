@@ -13,12 +13,13 @@ import com.viatech.showTalk.exceptions.UserNotFoundException;
 import com.viatech.showTalk.repositories.ProgramRepository;
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.mapper.ProgramMapper;
-import io.jsonwebtoken.Jwt;
-import jakarta.transaction.Transactional;
+
+import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -28,6 +29,7 @@ import java.util.Optional;
 
 
 @Service
+@Slf4j
 public class ProgramService {
 
 
@@ -64,7 +66,7 @@ public class ProgramService {
                         new UserNotFoundException("Moderator not found"));
 
 
-
+        log.info("Creating program {}", request.title());
 
         Program program = new Program();
         program.setTitle(request.title());
@@ -72,12 +74,12 @@ public class ProgramService {
         program.setStartTime(request.startTime());
         program.setEndTime(request.endTime());
         program.setCategory(request.category());
-        //program.setImageUrl(request.imageUrl());
+        program.setImageUrl(request.imageUrl());
         program.setModerator(moderator);
 
        programRepository.save(program);
 
-
+        log.info("Created program {}", program.getTitle());
 
 
         return  programMapper.programToResponse(program);
@@ -89,7 +91,7 @@ public class ProgramService {
 
 
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<ProgramResponse> getPrograms(Pageable pageable) {
 
         Page<Program> programs = programRepository.findAll(pageable);
@@ -115,7 +117,7 @@ public class ProgramService {
 
 
 
-    @Transactional
+    @Transactional(readOnly = true)
     public ProgramResponse getProgram(Long id) {
 
         Optional<Program> result = programRepository.findById(id);
@@ -133,7 +135,7 @@ public class ProgramService {
     }
 
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<ProgramResponse> searchProgramsByStatus(Status status, Pageable pageable) {
 
         Instant now = Instant.now();
@@ -172,10 +174,6 @@ public class ProgramService {
 
 
 
-/* TODO:
-    DO NOT FORGET TO MAKE AN UPDATE TO THE MIGRATION TO PUT THE TITLE UNIQUE,
-    BECAUSE SERVICE DOES NOT GUARANTEE UNIQUENESS AND IF TWO REQUESTS WANT THE SAME TITLE AT THE SAME TIME AND THERE IS NOT DB CONSTRAINT THAN BOTH WILL SUCCEED.
-*/
 
 
     @Transactional
@@ -201,15 +199,19 @@ public class ProgramService {
             throw new ProgramAlreadyExistsException("A program with this title already exists");
         }
 
+        log.info("Updating program {}", request.title());
+
         Program program = result.get();
         program.setTitle(request.title());
         program.setCategory(request.category());
         program.setDescription(request.description());
         program.setStartTime(request.startTime());
-        // program.setImageUrl(request.imageUrl());
+        program.setImageUrl(request.imageUrl());
         program.setEndTime(request.endTime());
 
         program = programRepository.save(program);
+
+        log.info("Updated  program {} successfully ", program.getTitle());
 
         return programMapper.programToResponse(program);
     }
@@ -229,7 +231,7 @@ public class ProgramService {
             throw new ProgramNotFoundException("Program not found");
         }
 
-
+        log.info("Deleting program {}", id.intValue());
         programRepository.delete(result.get());
     }
 

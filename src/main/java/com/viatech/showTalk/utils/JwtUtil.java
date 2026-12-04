@@ -1,6 +1,7 @@
 package com.viatech.showTalk.utils;
 
 import com.viatech.showTalk.entites.User;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
