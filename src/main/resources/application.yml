@@ -20,12 +20,12 @@ logging:
 
 
 
-app:
-  cors:
-    allowed-origin-patterns:
-      - "http://localhost:*"
-      - "http://127.0.0.1:*"
-      - "https://dev-talkshow.via-tech.eu"
+#app:
+#  cors:
+#    allowed-origin-patterns:
+#      - "http://localhost:*"
+#      - "http://127.0.0.1:*"
+#      - "https://dev-talkshow.via-tech.eu"
   security:
     jwt:
       key-dir: ./.local-keys

@@ -127,7 +127,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(corsProperties.allowedOriginPatterns());
+//        config.setAllowedOriginPatterns(corsProperties.allowedOriginPatterns());
         config.setAllowedOriginPatterns(List.of(
                 "http://localhost:*",
                 "http://127.0.0.1:*",
