@@ -1,5 +1,10 @@
 package com.viatech.showTalk.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 
 import com.viatech.showTalk.DTO.RegisterRequest;
 import com.viatech.showTalk.DTO.LoginRequest;
@@ -22,6 +27,8 @@ public class AuthController {
         this.appUserService = appUserService;
     }
 
+    @Operation(summary = "Register a user")
+    @ApiResponse(responseCode = "200", description = "Registered user and access token")
     @PostMapping("/register")
     public ResponseEntity<LoginResponse> register(@Valid @RequestBody RegisterRequest request) {
         LoginResponse response = appUserService.registerUser(request);
@@ -29,6 +36,8 @@ public class AuthController {
     }
 
 
+    @Operation(summary = "Log in")
+    @ApiResponse(responseCode = "200", description = "Authenticated user and access token")
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = appUserService.login(request);

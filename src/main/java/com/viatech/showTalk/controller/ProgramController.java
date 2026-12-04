@@ -1,5 +1,10 @@
 package com.viatech.showTalk.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 
 
 import com.viatech.showTalk.DTO.ProgramRequest;
@@ -8,6 +13,7 @@ import com.viatech.showTalk.DTO.ProgramResponse;
 import com.viatech.showTalk.entites.Status;
 import com.viatech.showTalk.service.ProgramService;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -30,6 +36,9 @@ public class ProgramController {
     }
 
 
+    @Operation(summary = "Create a program")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "201", description = "Program created")
     @PostMapping
     // JWT stores ROLE_MODERATOR in the scope claim. Spring Security default JWT converter adds the prefix SCOPE_,
     // so the resulting authority is SCOPE_ROLE_MODERATOR
@@ -50,9 +59,11 @@ public class ProgramController {
     }
 
 
+    @Operation(summary = "List programs with pagination and optional status")
+    @ApiResponse(responseCode = "200", description = "Page of programs")
     @GetMapping
     public ResponseEntity<Page<ProgramResponse>> getPrograms(@RequestParam(required = false) Status status,
-                                                             @PageableDefault(size = 20, sort = {"startTime", "id"}) Pageable pageable) {
+                                                             @PageableDefault(size = 20, sort = {"startTime", "id"})  @ParameterObject Pageable pageable) {
 
         Page<ProgramResponse> response;
 
@@ -66,6 +77,9 @@ public class ProgramController {
     }
 
 
+    @Operation(summary = "Update your program")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "200", description = "Program updated")
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
     public ResponseEntity<ProgramResponse> updateProgram(
@@ -76,6 +90,8 @@ public class ProgramController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Get a program")
+    @ApiResponse(responseCode = "200", description = "Program details")
     @GetMapping("/{id}")
     public ResponseEntity<ProgramResponse> getProgram(@PathVariable Long id) {
         ProgramResponse program = programService.getProgram(id);
@@ -83,9 +99,12 @@ public class ProgramController {
     }
 
 
+    @Operation(summary = "Delete your program")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "204", description = "Program deleted; no response body", content = @Content)
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ROLE_MODERATOR')")
-    public ResponseEntity<Void> deleteProgram(@PathVariable Long id , Jwt jwt) {
+    public ResponseEntity<Void> deleteProgram(@PathVariable Long id , @AuthenticationPrincipal Jwt jwt) {
 
         programService.deleteProgram(id , jwt.getClaim("userId"));
 

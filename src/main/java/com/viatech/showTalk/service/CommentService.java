@@ -2,17 +2,18 @@ package com.viatech.showTalk.service;
 
 import com.viatech.showTalk.DTO.CommentRequest;
 import com.viatech.showTalk.DTO.CommentResponse;
+import com.viatech.showTalk.DTO.LikeResponse;
 import com.viatech.showTalk.entites.*;
-import com.viatech.showTalk.exceptions.ProgramIsNotLiveException;
-import com.viatech.showTalk.exceptions.ProgramNotFoundException;
-import com.viatech.showTalk.exceptions.UserNotFoundException;
+import com.viatech.showTalk.exceptions.*;
 import com.viatech.showTalk.repositories.CommentRepository;
+import com.viatech.showTalk.repositories.LikeRepository;
 import com.viatech.showTalk.repositories.ProgramRepository;
 import com.viatech.showTalk.repositories.UserRepository;
 import com.viatech.showTalk.utils.mapper.CommentMapper;
-import jakarta.transaction.Transactional;
+import com.viatech.showTalk.utils.mapper.LikeMapper;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Slf4j
 public class CommentService {
 
 
@@ -28,13 +30,19 @@ public class CommentService {
     private final ProgramRepository programRepository;
     private final UserRepository userRepository;
     private final CommentMapper commentMapper;
+    private final LikeRepository likeRepository;
+    private final LikeMapper likeMapper;
 
-    public CommentService(CommentRepository commentRepository, ProgramRepository programRepository, UserRepository userRepository, CommentMapper commentMapper) {
+
+    public CommentService(CommentRepository commentRepository, ProgramRepository programRepository, UserRepository userRepository, CommentMapper commentMapper, LikeRepository likeRepository, LikeMapper likeMapper) {
         this.commentRepository = commentRepository;
         this.programRepository = programRepository;
         this.userRepository = userRepository;
         this.commentMapper = commentMapper;
+        this.likeRepository = likeRepository;
+        this.likeMapper = likeMapper;
     }
+
 
     @Transactional
     public CommentResponse postComment(CommentRequest request, Long userId, Long programId) {
@@ -56,31 +64,19 @@ public class CommentService {
         comment.setCreatedAt(Instant.now());
         commentRepository.save(comment);
 
-        return commentMapper.commentToCommentResponse(comment);
+        log.info("Comment posted: {}", comment.getId());
+
+        return commentMapper.commentToCommentResponse(comment,0L);
     }
 
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<CommentResponse> getComments(Long programId , Pageable pageable ) {
 
-        if(!programRepository.findById(programId).isPresent()) {
+        if (!programRepository.existsById(programId)) {
             throw new ProgramNotFoundException("Program not found");
         }
-        Program program = programRepository.findById(programId).get();
-
-       Page<Comment> comments = commentRepository.findAllByProgramOrderByCreatedAtDesc(program, pageable);
-
-
-        List<CommentResponse> responses = new ArrayList<>();
-        for (Comment comment : comments) {
-            responses.add(commentMapper.commentToCommentResponse(comment));
-        }
-
-        return new PageImpl<>(
-                responses,
-                pageable,
-                comments.getTotalElements()
-                );
+        return commentRepository.findAllByProgram_Id(programId,pageable);
 
     }
 
@@ -97,23 +93,74 @@ public class CommentService {
 
 
         if(!commentRepository.existsByIdAndProgram_Id(commentId, programId)) {
-            throw new ProgramNotFoundException("the comment you want to del is not part of this program");
+            throw new ProgramNotFoundException("the comment you want to delete is not part of this program");
         }
 
         boolean isModerator = user.getRole().equals(Role.MODERATOR);
         boolean canDeleteComment = isModerator
-                ? programRepository.existsByIdAndModerator_Id(commentId, userId)
-                : commentRepository.existsByIdAndProgram_Id(commentId, programId);
+                ? programRepository.existsByIdAndModerator_Id(programId, userId)
+                : commentRepository.existsByIdAndProgram_IdAndAuthor_Id(commentId, programId, userId);
 
            if(!canDeleteComment) {
-              throw new ProgramNotFoundException("the comment you want to del is not part of this program");
+              throw new ProgramNotFoundException("the comment you want to delete is not part of this program");
            }
 
+           log.info("Comment deleted: {}", commentId);
            commentRepository.deleteById(commentId);
 
 
     }
 
 
+
+    //like service
+
+
+    @Transactional
+    public LikeResponse likeComment(Long commentId, Long userId) {
+        Comment comment = commentRepository.findById(commentId)
+                .orElseThrow(() ->
+                        new CommentNotFoundException("comment not found"));
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("you need to login first"));
+
+        Like existingLike =
+                likeRepository.findAllByComment_IdAndUser_Id(commentId, userId);
+
+        if (existingLike != null) {
+            likeRepository.delete(existingLike);
+            log.info("User {} unliked comment {}", userId, commentId);
+            return null; // Unlike: stop here.
+        }
+
+        Like like = new Like();
+        like.setComment(comment);
+        like.setUser(user);
+        like.setCreatedAt(Instant.now());
+
+        Like savedLike = likeRepository.save(like);
+        log.info("User {} liked comment {}", userId, commentId);
+        return likeMapper.likeToResponse(savedLike);
+    }
+
+
+
+
+    @Transactional(readOnly = true)
+    public long countLikesPerComment(Long commentId) {
+
+        Comment comment = commentRepository.findById(commentId).orElse(null);
+
+        if(comment == null) {
+            throw new CommentNotFoundException("The comment does not exist");
+        }
+
+        return likeRepository.countByComment(comment);   //this one returns long not int
+
+
+
+    }
 
 }

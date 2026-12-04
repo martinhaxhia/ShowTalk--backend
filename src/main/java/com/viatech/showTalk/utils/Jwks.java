@@ -2,6 +2,8 @@ package com.viatech.showTalk.utils;
 
 import java.nio.file.Files;
 import com.nimbusds.jose.jwk.RSAKey;
+import lombok.extern.slf4j.Slf4j;
+
 import java.nio.file.Path;
 import java.security.KeyFactory;
 import java.security.KeyPair;
@@ -12,7 +14,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.UUID;
 
-
+@Slf4j
 public class Jwks {
 
     //checks the signatures , anyone can use it to encrypt data.
@@ -38,6 +40,10 @@ public class Jwks {
             if (!generateIfMissing) {
                 throw new IllegalStateException("Could not generate RSA key generate if missing");
             }
+
+            log.warn("No JWT signing key found in {} - generating a new keypair. "
+                            + "This is only safe for a single instance; every additional instance would reject these tokens.",
+                    keyDir.toAbsolutePath());
 
             return generateAndSave(keyDir);
         }catch (IllegalStateException e) {

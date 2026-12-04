@@ -6,6 +6,13 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
 
+
+logging:
+  file:
+    name: logs/app-local.log
+  level:
+    root: info
+
 app:
   security:
     jwt:

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.List;
 
 
 @Entity
@@ -29,5 +30,10 @@ public class Comment {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(nullable = false, name = "program_id")
     private Program program;
+
+    @OneToMany(mappedBy = "comment")
+    private List<Like> likes;
+
+
 
 }
